@@ -1,0 +1,89 @@
+name: Cineus Next
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: python -m pip install -r requirements.lock
+      - run: npm ci
+      - run: npm run generate && git diff --exit-code -- src/api.d.ts
+      - run: ruff check backend tests run.py package_backend.py && ruff format --check backend tests run.py package_backend.py
+      - run: mypy backend
+      - run: pytest -q --cov=backend.domain --cov-fail-under=90
+      - run: npx eslint src && npx prettier --check "src/**/*.{ts,tsx,css}" "!src/api.d.ts"
+      - run: npm test && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm audit --audit-level=high
+      - run: pipx run pip-audit -r requirements.lock
+      - run: cargo install cargo-audit --locked && cargo audit --file src-tauri/Cargo.lock
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: python -m tests.bench && python -m tests.large_backup
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: python -m pip install -r requirements.lock
+      - run: ./BUILD_WINDOWS.ps1
+      - name: Test silent installation and uninstall
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'CineusSmoke'
+          $setup = (Get-ChildItem artifacts/*.exe)[0]
+          $result = Start-Process $setup.FullName -ArgumentList "/S /D=$folder" -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Installation failed" }
+          python tests/packaged.py "$folder/cineus-api.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Server failed" }
+          $process = Start-Process "$folder/cineus-next.exe" -PassThru
+          Start-Sleep 12
+          $process.Refresh()
+          if ($process.HasExited -or !$process.MainWindowHandle) { throw "No window" }
+          $process.CloseMainWindow() | Out-Null
+          if (!$process.WaitForExit(20000)) { throw "Shutdown timeout" }
+          if (Get-Process cineus-api -ErrorAction SilentlyContinue) { throw "Sidecar still running" }
+          Start-Process "$folder/uninstall.exe" -ArgumentList '/S' -Wait
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineusNext-Windows-x64
+          path: artifacts/*
+          if-no-files-found: error
+  release:
+    needs: [checks, windows]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CineusNext-Windows-x64
+          path: artifacts
+      - run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release create "$GITHUB_REF_NAME" artifacts/* --verify-tag --notes-file CHANGELOG.md --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}

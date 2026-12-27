@@ -1,0 +1,6 @@
+{
+ "productName":"Cineus Next","version":"0.1.0","identifier":"app.cineus.next",
+ "build":{"frontendDist":"shell"},
+ "app":{"windows":[],"security":{"csp":"default-src 'self'"}},
+ "bundle":{"active":true,"targets":["nsis"],"externalBin":["binaries/cineus-api"],"icon":["icons/icon.ico","icons/icon.png"],"windows":{"webviewInstallMode":{"type":"downloadBootstrapper","silent":true}}}
+}

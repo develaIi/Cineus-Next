@@ -1,0 +1,16 @@
+<svg viewBox="0 0 1200 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#151b4e"/><stop offset=".49" stop-color="#6353aa"/><stop offset=".78" stop-color="#f39589"/><stop offset="1" stop-color="#301c54"/></linearGradient>
+<linearGradient id="sun" x2=".2" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#fb9183"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffbf9b" stop-opacity=".7"/><stop offset="1" stop-color="#ff9d90" stop-opacity="0"/></radialGradient>
+<pattern id="stars" width="147" height="101" patternUnits="userSpaceOnUse"><path d="M10 15h2m32 40h1m63 -41h1m-20 62h2m33 9h1M10 93h1" stroke="#fff" opacity=".8"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v360H0z"/><path fill="url(#stars)" d="M0 0h1200v220H0z"/>
+<circle cx="887" cy="177" r="290" fill="url(#halo)"/><circle cx="887" cy="177" r="112" fill="url(#sun)"/>
+<g fill="none" stroke="#fff4e9" opacity=".6"><path d="M1034 45l-117 32M776 30l-48 12"/><ellipse cx="887" cy="177" rx="253" ry="43" transform="rotate(-16 887 177)"/></g>
+<path fill="#876096" d="M0 200L580 130 631 195 661 174 768 239 840 200 865 209 925 175 993 222 1086 148 1110 153 1200 100V360H0"/>
+<path fill="#50427b" d="M0 160L510 98 600 142 666 205 699 191 767 242 833 256 990 211 1020 219 1136 143 1200 176V360H0"/>
+<path fill="#292752" d="M0 164L456 70 550 141 585 147 695 222 747 247 787 286 901 263 985 242 1082 201 1108 204 1200 153V360H0"/>
+<path fill="#171930" d="M0 140L500 153 665 235 764 307 816 299 895 315 1052 263 1120 205 1200 184V360H0"/>
+<path fill="#0f1226" d="M0 195l510 3 170 88 122 42 110 9 116-21 172-82v126H0"/>
+</svg>
