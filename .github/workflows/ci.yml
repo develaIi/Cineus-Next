@@ -19,7 +19,13 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Install Linux libraries for Skia
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1
       - run: python -m pip install -r requirements.lock
+      - name: Verify Skia import
+        run: python -c "import skia; print(skia.__version__)"
       - run: npm ci
       - run: npm run generate && git diff --exit-code -- src/api.d.ts
       - run: ruff check backend tests run.py package_backend.py && ruff format --check backend tests run.py package_backend.py
