@@ -1,12 +1,11 @@
 import asyncio
-import io
 import json
 import zipfile
 from datetime import date
 
 import pytest
+import skia
 from fastapi.testclient import TestClient
-from PIL import Image
 
 from backend import api
 from backend.application import Edit, Query, calendar, catalog, change, stats
@@ -17,9 +16,26 @@ from backend.transfer import backup, export_csv, read, space
 
 
 def png():
-    b = io.BytesIO()
-    Image.new("RGB", (90, 140), "red").save(b, "PNG")
-    return b.getvalue()
+    surface = skia.Surface(90, 140)
+    surface.getCanvas().clear(skia.ColorRED)
+    return bytes(surface.makeImageSnapshot().encodeToData(skia.kPNG, 100))
+
+
+@pytest.mark.parametrize("fmt", [skia.kPNG, skia.kJPEG, skia.kWEBP])
+def test_posters(fmt):
+    from backend.posters import decode, miniature
+
+    surface = skia.Surface(1000, 1200)
+    surface.getCanvas().clear(skia.ColorBLUE)
+    data = bytes(surface.makeImageSnapshot().encodeToData(fmt, 90))
+    a = picture(data)
+    assert a.hash == picture(data).hash
+    image = decode(miniature((root / "images" / a.hash).read_bytes()), stored=True)
+    assert (image.width(), image.height()) == (400, 480)
+    with pytest.raises(ValueError):
+        decode(b"II*" + bytes(80))
+    with pytest.raises(ValueError):
+        decode(data[:15])
 
 
 def test_domain():

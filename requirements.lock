@@ -81,6 +81,8 @@ mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
+numpy==2.5.5
+    # via skia-python
 openpyxl==3.1.5
     # via -r requirements.in
 opentelemetry-api==1.46.2
@@ -94,12 +96,12 @@ pathspec==1.1.1
     # via mypy
 pefile==2024.8.26 ; sys_platform == 'win32'
     # via pyinstaller
-pillow==13.0.0
-    # via -r requirements.in
 pluggy==1.7.0
     # via
     #   pytest
     #   pytest-cov
+pybind11==3.1.0
+    # via skia-python
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' and sys_platform == 'linux'
     # via cffi
 pydantic==2.14.4
@@ -132,6 +134,8 @@ secretstorage==3.5.0 ; sys_platform == 'linux'
     # via keyring
 setuptools==84.2.1
     # via pyinstaller
+skia-python==144.1
+    # via -r requirements.in
 socksio==1.0.0
     # via httpx
 sqlalchemy==2.1.10

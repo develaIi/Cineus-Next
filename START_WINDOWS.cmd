@@ -4,9 +4,9 @@ cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   py -3.12 -m venv .venv || goto fail
 )
-if not exist ".venv\cineus-ready" (
+if not exist ".venv\cineus-skia-ready" (
   .venv\Scripts\python.exe -m pip install -r requirements.lock || goto fail
-  echo ok>.venv\cineus-ready
+  echo ok>.venv\cineus-skia-ready
 )
 if not exist "dist\index.html" (
   call npm ci || goto fail

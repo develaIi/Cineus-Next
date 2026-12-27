@@ -115,12 +115,11 @@ def restore(z, names):
                     raise ValueError("image")
                 path = Path(temp) / a.hash
                 if path.exists():
-                    from PIL import Image
+                    from .posters import decode
 
-                    with Image.open(path, formats=["WEBP"]) as im:
-                        if im.width * im.height > 24000000:
-                            raise ValueError("pixels")
-                        im.verify()
+                    if path.stat().st_size > 16 * 1024**2:
+                        raise ValueError("size")
+                    decode(path.read_bytes(), stored=True)
                     path.replace(images / a.hash)
         return items, settings
 

@@ -1,5 +1,4 @@
 import hashlib
-import io
 import json
 import os
 import sqlite3
@@ -12,7 +11,6 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from PIL import Image, ImageOps
 from sqlalchemy import URL, create_engine, event
 
 from .domain import Art, Entry, norm, now, similar, uid
@@ -220,30 +218,25 @@ thumbs = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cineus-thumbnail"
 
 
 def picture(data: bytes, source="manual", lang="") -> Art:
-    if len(data) > 16 * 1024**2:
-        raise ValueError("size")
-    with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as im:
-        if im.width * im.height > 24000000:
-            raise ValueError("pixels")
-        out = ImageOps.exif_transpose(im).convert("RGB")
-        buf = io.BytesIO()
-        out.save(buf, "WEBP", quality=92)
-        raw = buf.getvalue()
-        h = hashlib.sha256(raw).hexdigest()
-        if not (images / h).exists():
-            tmp = root / "tmp" / uid()
-            tmp.write_bytes(raw)
-            tmp.replace(images / h)
-            thumbs.submit(thumbnail, h)
-        return Art(hash=h, source=source, language=lang, width=out.width, height=out.height)
+    from .posters import decode, encode
+
+    image = decode(data)
+    raw = encode(image)
+    h = hashlib.sha256(raw).hexdigest()
+    if not (images / h).exists():
+        tmp = root / "tmp" / uid()
+        tmp.write_bytes(raw)
+        tmp.replace(images / h)
+        thumbs.submit(thumbnail, h)
+    return Art(hash=h, source=source, language=lang, width=image.width(), height=image.height())
 
 
 def thumbnail(h):
+    from .posters import miniature
+
     thumb = images / (h + ".small")
     if not thumb.exists():
-        with Image.open(images / h) as im:
-            im.thumbnail((400, 600))
-            tmp = root / "tmp" / uid()
-            im.save(tmp, "WEBP")
-            tmp.replace(thumb)
+        tmp = root / "tmp" / uid()
+        tmp.write_bytes(miniature((images / h).read_bytes()))
+        tmp.replace(thumb)
     return thumb

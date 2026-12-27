@@ -3,7 +3,7 @@ uvicorn
 sqlalchemy
 alembic
 httpx[socks]
-pillow
+skia-python
 keyring
 python-multipart
 openpyxl

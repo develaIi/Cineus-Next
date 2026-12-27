@@ -6,9 +6,8 @@ import tempfile
 home = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["CINEUS_HOME"] = home.name
 import hashlib
-import io
 
-from PIL import Image
+import skia
 
 from backend.domain import Art, Entry
 from backend.storage import engine, images, init, put, root, tx
@@ -16,9 +15,7 @@ from backend.transfer import backup, digest, read
 
 init()
 # A valid WebP with a large, unknown RIFF metadata chunk, skipped by the decoder.
-buf = io.BytesIO()
-Image.new("RGB", (16, 24)).save(buf, "WEBP")
-prefix = buf.getvalue()
+prefix = bytes(skia.Surface(16, 24).makeImageSnapshot().encodeToData(skia.kWEBP, 92))
 size = 8 * 1024**2
 arts = []
 for i in range(130):
